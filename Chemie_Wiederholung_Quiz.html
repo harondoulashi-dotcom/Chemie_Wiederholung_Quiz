@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Chemie-Wiederholung · Klasse 10</title>
+<style>
+  :root{
+    --ink:#11253b; --ink-soft:#41576f; --paper:#f2eee5; --card:#fffdf8; --line:#dcd4c4;
+    --c-oil:#c25b2c; --c-oil-s:#f6e3d6;
+    --c-gas:#2f7d72; --c-gas-s:#d9ece8;
+    --c-dist:#3f5fae; --c-dist-s:#dde4f5;
+    --c-elem:#b8862b; --c-elem-s:#f4e8cf;
+    --c-eq:#8a4b9c; --c-eq-s:#ecdcf2;
+    --c-reac:#3d8b54; --c-reac-s:#dcefe2;
+    --c-exp:#c0392b; --c-exp-s:#f7dedb;
+    --good:#2e7d4f; --good-s:#dcefe2; --bad:#c0392b; --bad-s:#f7dedb;
+    --shadow:0 6px 22px rgba(17,37,59,.10); --radius:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:
+      radial-gradient(1200px 600px at 80% -10%, #efe7d6 0%, transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, #e7eee9 0%, transparent 55%),
+      var(--paper);
+    color:var(--ink); line-height:1.55; -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:840px;margin:0 auto;padding:20px 16px 90px;}
+
+  header.hero{text-align:center;padding:26px 18px 20px;}
+  .hero .molecule{font-size:2.1rem;letter-spacing:.12em;margin-bottom:8px;color:var(--ink-soft);}
+  .hero .kicker{display:inline-block;letter-spacing:.18em;text-transform:uppercase;font-size:.72rem;
+    font-weight:700;color:var(--c-oil);background:var(--c-oil-s);padding:6px 14px;border-radius:999px;margin-bottom:14px;}
+  .hero h1{font-size:1.9rem;line-height:1.2;margin:0 0 8px;font-weight:800;letter-spacing:-.01em;}
+  .hero p{margin:0 auto;max-width:560px;color:var(--ink-soft);font-size:1rem;}
+
+  .progress-shell{position:sticky;top:0;z-index:30;background:rgba(242,238,229,.92);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    padding:10px 16px;margin:0 -16px 18px;border-bottom:1px solid var(--line);}
+  .progress-meta{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;
+    font-weight:600;color:var(--ink-soft);margin:0 auto 7px;max-width:840px;}
+  .bar{height:9px;background:#e3dccd;border-radius:999px;overflow:hidden;max-width:840px;margin:0 auto;}
+  .bar>div{height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,var(--c-oil),var(--c-elem),var(--c-eq),var(--c-gas));transition:width .35s ease;}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:20px 18px;margin-bottom:18px;}
+  .tag{display:inline-flex;align-items:center;gap:6px;font-size:.68rem;font-weight:700;letter-spacing:.05em;
+    text-transform:uppercase;padding:5px 11px;border-radius:999px;margin-bottom:11px;}
+  .t-oil{background:var(--c-oil-s);color:var(--c-oil);}
+  .t-gas{background:var(--c-gas-s);color:var(--c-gas);}
+  .t-dist{background:var(--c-dist-s);color:var(--c-dist);}
+  .t-elem{background:var(--c-elem-s);color:var(--c-elem);}
+  .t-eq{background:var(--c-eq-s);color:var(--c-eq);}
+  .t-reac{background:var(--c-reac-s);color:var(--c-reac);}
+  .t-exp{background:var(--c-exp-s);color:var(--c-exp);}
+  .qhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;}
+  .qnum{font-weight:800;color:var(--ink-soft);font-size:.82rem;}
+  .qtype{font-size:.72rem;color:var(--ink-soft);font-style:italic;margin:2px 0 10px;}
+  .qtext{font-size:1.07rem;font-weight:700;margin:0 0 14px;line-height:1.4;}
+
+  .options{display:flex;flex-direction:column;gap:9px;}
+  .opt{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border:2px solid var(--line);
+    border-radius:13px;background:#fff;cursor:pointer;transition:.15s;font-size:1rem;}
+  .opt:active{transform:scale(.99);}
+  .opt .box{flex:0 0 24px;width:24px;height:24px;border:2px solid #b9b09c;border-radius:7px;
+    display:flex;align-items:center;justify-content:center;font-size:.95rem;font-weight:800;color:#fff;background:#fff;transition:.15s;margin-top:1px;}
+  .opt.radio .box{border-radius:50%;}
+  .opt.selected{border-color:var(--c-dist);background:var(--c-dist-s);}
+  .opt.selected .box{background:var(--c-dist);border-color:var(--c-dist);}
+  .opt.locked{cursor:default;}
+  .opt.correct{border-color:var(--good);background:var(--good-s);}
+  .opt.correct .box{background:var(--good);border-color:var(--good);}
+  .opt.wrong{border-color:var(--bad);background:var(--bad-s);}
+  .opt.wrong .box{background:var(--bad);border-color:var(--bad);}
+  .opt.missed{border-color:var(--good);border-style:dashed;}
+
+  .cloze{font-size:1.05rem;line-height:2.3;}
+  .cloze select{font-size:1rem;font-family:inherit;font-weight:600;color:var(--ink);padding:6px 8px;
+    border:2px solid var(--line);border-radius:10px;background:#fff;margin:0 2px;max-width:100%;}
+  .cloze select.correct{border-color:var(--good);background:var(--good-s);}
+  .cloze select.wrong{border-color:var(--bad);background:var(--bad-s);}
+
+  .dd-pool{display:flex;flex-wrap:wrap;gap:9px;padding:12px;margin-bottom:16px;background:#faf6ee;
+    border:2px dashed var(--line);border-radius:14px;min-height:54px;}
+  .dd-pool .pool-label{width:100%;font-size:.78rem;color:var(--ink-soft);font-weight:600;margin-bottom:2px;}
+  .chip{display:inline-flex;align-items:center;padding:9px 13px;background:#fff;border:2px solid var(--c-dist);
+    color:var(--c-dist);border-radius:11px;font-weight:700;font-size:.95rem;cursor:grab;touch-action:none;
+    user-select:none;-webkit-user-select:none;transition:transform .12s,box-shadow .12s;}
+  .chip.dragging{opacity:.4;}
+  .chip.placed{border-color:var(--c-gas);color:var(--c-gas);}
+  .dd-targets{display:flex;flex-direction:column;gap:10px;}
+  .target{display:flex;align-items:center;gap:12px;padding:10px 12px;border:2px solid var(--line);
+    border-radius:13px;background:#fff;}
+  .target .label{flex:1;font-size:.98rem;}
+  .drop{flex:0 0 auto;min-width:140px;min-height:46px;border:2px dashed #c4bca8;border-radius:11px;
+    display:flex;align-items:center;justify-content:center;padding:5px;background:#faf7f0;transition:.15s;}
+  .drop.over{border-color:var(--c-dist);background:var(--c-dist-s);}
+  .drop.correct{border-style:solid;border-color:var(--good);background:var(--good-s);}
+  .drop.wrong{border-style:solid;border-color:var(--bad);background:var(--bad-s);}
+
+  .feedback{margin-top:14px;padding:12px 14px;border-radius:12px;font-size:.9rem;display:none;}
+  .feedback.show{display:block;}
+  .feedback.ok{background:var(--good-s);color:#1c5536;border:1px solid #b7ddc6;}
+  .feedback.no{background:var(--bad-s);color:#8a2419;border:1px solid #efc4be;}
+  .feedback strong{display:block;margin-bottom:3px;}
+
+  .btn{display:inline-block;border:none;cursor:pointer;font-family:inherit;font-weight:800;font-size:1.02rem;
+    padding:15px 26px;border-radius:14px;transition:.15s;width:100%;}
+  .btn:active{transform:translateY(1px);}
+  .btn-primary{background:var(--ink);color:#fff;box-shadow:var(--shadow);}
+  .btn-ghost{background:#fff;color:var(--ink);border:2px solid var(--line);}
+
+  .result{text-align:center;padding:30px 20px;display:none;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:18px;}
+  .result.show{display:block;animation:pop .4s ease;}
+  @keyframes pop{from{transform:scale(.94);opacity:0;}to{transform:scale(1);opacity:1;}}
+  .result .emoji{font-size:3rem;margin-bottom:6px;}
+  .result h2{margin:0 0 4px;font-size:1.6rem;}
+  .score-ring{width:150px;height:150px;margin:14px auto;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;background:conic-gradient(var(--good) var(--pct,0%), #e3dccd 0);}
+  .score-ring .inner{width:118px;height:118px;border-radius:50%;background:var(--card);
+    display:flex;align-items:center;justify-content:center;flex-direction:column;}
+  .score-ring .big{font-size:2rem;font-weight:800;line-height:1;}
+  .score-ring .small{font-size:.78rem;color:var(--ink-soft);}
+  .result .msg{font-size:1.05rem;color:var(--ink-soft);margin:6px auto 18px;max-width:460px;}
+  .by-topic{text-align:left;max-width:420px;margin:0 auto 22px;font-size:.9rem;}
+  .by-topic .row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);}
+  .by-topic .row span:last-child{font-weight:700;}
+
+  .footnote{text-align:center;font-size:.76rem;color:var(--ink-soft);margin-top:24px;line-height:1.5;}
+  @media (max-width:480px){.hero h1{font-size:1.5rem;}.qtext{font-size:1.01rem;}.drop{min-width:115px;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="molecule">C + O₂ ⟶ CO₂</div>
+    <span class="kicker">Chemie · Klasse 10 · Wiederholung</span>
+    <h1>Große Chemie-Wiederholung</h1>
+    <p>46 Aufgaben zu allen Themen: chemische Reaktionen, Reaktionsgleichungen, Elemente & Symbole, Erdöl, Erdgas und die fraktionierte Destillation.</p>
+  </header>
+
+  <div class="progress-shell">
+    <div class="progress-meta">
+      <span id="progLabel">0 von 0 bearbeitet</span>
+      <span id="progPct">0 %</span>
+    </div>
+    <div class="bar"><div id="progFill"></div></div>
+  </div>
+
+  <main id="quiz"></main>
+
+  <div class="result" id="result">
+    <div class="emoji" id="resEmoji">🎉</div>
+    <h2 id="resTitle">Geschafft!</h2>
+    <div class="score-ring" id="ring"><div class="inner">
+      <span class="big" id="resScore">0/0</span><span class="small">richtig</span>
+    </div></div>
+    <p class="msg" id="resMsg"></p>
+    <div class="by-topic" id="byTopic"></div>
+    <button class="btn btn-ghost" onclick="restart()">Quiz neu starten</button>
+  </div>
+
+  <button class="btn btn-primary" id="submitBtn" onclick="evaluateQuiz()">Quiz auswerten</button>
+
+  <p class="footnote">Alle Aufgaben stammen aus den verwendeten Arbeitsblättern und dem Expertenrunden-Material:
+  chemische Reaktionen & Merkmale, Reaktionsgleichungen aufstellen, Namen & Symbole chemischer Elemente,
+  Erdöl & fraktionierte Destillation, Erdgas sowie der Expertenrunde (Massenerhaltung, konstante Proportionen, Energie).</p>
+</div>
+
+<script>
+/* =====================================================================
+   AUFGABEN – alle Lösungen ausschließlich aus den hochgeladenen Quellen.
+   topic-Kürzel: reac=Chem. Reaktionen | eq=Reaktionsgleichungen
+   elem=Elemente & Symbole | dist=Fraktionierte Destillation
+   oil=Erdöl & Erdgas | gas=Erdgas | exp=Expertenrunde
+   ===================================================================== */
+const TOPICS = {
+  reac:{name:"Chemische Reaktionen", cls:"t-reac"},
+  eq:{name:"Reaktionsgleichungen", cls:"t-eq"},
+  elem:{name:"Elemente & Symbole", cls:"t-elem"},
+  dist:{name:"Fraktionierte Destillation", cls:"t-dist"},
+  oil:{name:"Erdöl & Erdgas", cls:"t-oil"},
+  gas:{name:"Erdgas", cls:"t-gas"},
+  exp:{name:"Expertenrunde", cls:"t-exp"}
+};
+
+const QUESTIONS = [
+  /* ---------------- CHEMISCHE REAKTIONEN & MERKMALE ---------------- */
+  {topic:"reac", type:"single", q:"Was ist eine Oxidation?",
+    options:["eine Reaktion mit Sauerstoff","eine Reaktion mit Wasser","eine Reaktion mit Wasserstoff","eine Reaktion mit Holz"], answer:[0]},
+  {topic:"reac", type:"single", q:"Was sind chemische Reaktionen?",
+    options:["Stoffumwandlungen, bei denen neue Stoffe entstehen","reine Änderungen des Aggregatzustands","Farbveränderungen ohne neue Stoffe","das Zerkleinern von Stoffen"], answer:[0]},
+  {topic:"reac", type:"multi", q:"Bei welchen Beispielen handelt es sich um eine chemische Reaktion?",
+    options:["das Rosten eines Eisennagels","das Backen eines Kuchens mit Backpulver","das Abbrennen einer Kerze","das Schmelzen von Eis"], answer:[0,1,2]},
+  {topic:"reac", type:"multi", q:"Welche Faktoren beeinflussen die Reaktionsgeschwindigkeit?",
+    options:["die Temperatur","die Konzentration","der Zerteilungsgrad","die Farbe der Stoffe"], answer:[0,1,2]},
+  {topic:"reac", type:"single", q:"Was passiert bei einer Synthese?",
+    options:["Mehrere Edukte verbinden sich zu einem Produkt.","Ein Edukt wird in mehrere Produkte zergliedert.","Es wird nur der Aggregatzustand geändert.","Es entstehen keine neuen Stoffe."], answer:[0]},
+  {topic:"reac", type:"single", q:"Was passiert bei einer Analyse?",
+    options:["Ein Edukt wird in mehrere Produkte zergliedert.","Mehrere Edukte verbinden sich zu einem Produkt.","Zwei Stoffe tauschen ihre Bestandteile.","Ein Stoff wird nur erwärmt."], answer:[0]},
+  {topic:"reac", type:"cloze", q:"Energie bei chemischen Reaktionen – ergänze den Text:",
+    segments:["Bei jeder chemischen Reaktion wird Energie ",{gap:0},". Entweder wird der Reaktion Energie ",
+      {gap:1}," oder durch die Reaktion wird Energie ",{gap:2},". Die Start-Energie, die eine Reaktion in Gang setzt, heißt ",{gap:3},"."],
+    gaps:[{pool:["umgesetzt","gespeichert","gelöscht"],answer:"umgesetzt"},
+          {pool:["zugeführt","entzogen","verdoppelt"],answer:"zugeführt"},
+          {pool:["freigesetzt","vernichtet","abgekühlt"],answer:"freigesetzt"},
+          {pool:["Aktivierungsenergie","Reaktionswärme","Lichtenergie"],answer:"Aktivierungsenergie"}]},
+  {topic:"reac", type:"dragdrop", q:"Ordne jedem Begriff seine Bedeutung zu.",
+    pairs:[{target:"Edukt/Reaktant",correct:"Ausgangsstoff"},
+           {target:"Produkt",correct:"Endstoff"},
+           {target:"Oxidation",correct:"Reaktion mit Sauerstoff"},
+           {target:"Synthese",correct:"mehrere Edukte → ein Produkt"}]},
+
+  /* ---------------- REAKTIONSGLEICHUNGEN ---------------- */
+  {topic:"eq", type:"dragdrop", q:"Was bedeuten die griechischen Präfixe? Ordne zu.",
+    pairs:[{target:"mono-",correct:"eins"},{target:"di-",correct:"zwei"},
+           {target:"tri-",correct:"drei"},{target:"tetra-",correct:"vier"}]},
+  {topic:"eq", type:"dragdrop", q:"Ordne jeder Summenformel ihren Namen zu.",
+    pairs:[{target:"CO₂",correct:"Kohlenstoffdioxid"},{target:"CO",correct:"Kohlenstoffmonoxid"},
+           {target:"NO₂",correct:"Stickstoffdioxid"},{target:"PCl₃",correct:"Phosphortrichlorid"}]},
+  {topic:"eq", type:"single", q:"Wie viele Atome enthält ein Molekül Siliciumtetrachlorid (SiCl₄) insgesamt?",
+    options:["5 Atome (1 Si + 4 Cl)","4 Atome","2 Atome","8 Atome"], answer:[0]},
+  {topic:"eq", type:"single", q:"Welche Reihenfolge der Schritte ist beim Aufstellen einer Reaktionsgleichung richtig?",
+    options:["Wortgleichung → Formelgleichung → Atome zählen → Ausgleichen → Kontrollieren",
+             "Formelgleichung → Wortgleichung → Ausgleichen → Kontrollieren → Atome zählen",
+             "Atome zählen → Ausgleichen → Wortgleichung → Formelgleichung → Kontrollieren",
+             "Ausgleichen → Kontrollieren → Wortgleichung → Atome zählen → Formelgleichung"], answer:[0]},
+  {topic:"eq", type:"cloze", q:"Aufstellen einer Reaktionsgleichung – ergänze:",
+    segments:["Die Stoffe links vom Reaktionspfeil heißen ",{gap:0},", die Stoffe rechts vom Pfeil heißen ",
+      {gap:1},". Ausgeglichen wird eine Gleichung mithilfe von ",{gap:2},", ohne dabei die chemischen ",{gap:3}," zu verändern."],
+    gaps:[{pool:["Edukte","Produkte","Atome"],answer:"Edukte"},
+          {pool:["Produkte","Edukte","Indizes"],answer:"Produkte"},
+          {pool:["Vorfaktoren","Indizes","Klammern"],answer:"Vorfaktoren"},
+          {pool:["Formeln","Pfeile","Namen"],answer:"Formeln"}]},
+  {topic:"eq", type:"single", q:"Welcher Vorfaktor fehlt? __ Cu + O₂ ⟶ __ CuO  (gleiche Anzahl Atome links und rechts)",
+    options:["2 Cu + O₂ ⟶ 2 CuO","Cu + O₂ ⟶ CuO","2 Cu + 2 O₂ ⟶ 2 CuO","3 Cu + O₂ ⟶ 3 CuO"], answer:[0]},
+  {topic:"eq", type:"single", q:"Wie lautet die ausgeglichene Gleichung für die Ammoniak-Bildung? N₂ + H₂ ⟶ NH₃",
+    options:["N₂ + 3 H₂ ⟶ 2 NH₃","N₂ + H₂ ⟶ NH₃","N₂ + 2 H₂ ⟶ 2 NH₃","2 N₂ + 3 H₂ ⟶ NH₃"], answer:[0]},
+  {topic:"eq", type:"single", q:"Wie viele Sauerstoff-Atome stecken in 3 CO₂?",
+    options:["6","3","2","9"], answer:[0]},
+
+  /* ---------------- ELEMENTE & SYMBOLE ---------------- */
+  {topic:"elem", type:"dragdrop", q:"Ordne jedem Elementsymbol den deutschen Namen zu.",
+    pairs:[{target:"Fe",correct:"Eisen"},{target:"Ag",correct:"Silber"},
+           {target:"Au",correct:"Gold"},{target:"Hg",correct:"Quecksilber"}]},
+  {topic:"elem", type:"dragdrop", q:"Ordne jedem latinisierten Namen sein Symbol zu.",
+    pairs:[{target:"Hydrogenium",correct:"H"},{target:"Oxygenium",correct:"O"},
+           {target:"Carboneum",correct:"C"},{target:"Plumbum",correct:"Pb"}]},
+  {topic:"elem", type:"single", q:"Welches Element wird mit dem Symbol „Fe“ abgekürzt?",
+    options:["Eisen (von Ferrum)","Fluor","Francium","Silber"], answer:[0]},
+  {topic:"elem", type:"single", q:"Welches Metall ist als einziges bei Raumtemperatur flüssig?",
+    options:["Quecksilber","Blei","Silber","Eisen"], answer:[0]},
+  {topic:"elem", type:"multi", q:"Aus welchen Gründen wurde die chemische Symbolschreibweise entwickelt?",
+    options:["Elemente konnten so in jedem Land mit einheitlichen Symbolen dargestellt werden.",
+             "Man konnte einfach abbilden, wie sich Verbindungen aus Elementen zusammensetzen.",
+             "Sie sollte als Geheimcode für geheime Experimente dienen.",
+             "Alchemisten konnten nicht schreiben."], answer:[0,1]},
+  {topic:"elem", type:"single", q:"Wer setzte die Idee durch, Buchstaben(kürzel) für alle Elemente zu verwenden?",
+    options:["Jöns Jakob Berzelius","John Dalton","Antoine de Lavoisier","Joseph Louis Proust"], answer:[0]},
+  {topic:"elem", type:"cloze", q:"Geschichte der Symbolsprache – ergänze:",
+    segments:["Die Symbole boten eine einfache Methode, die Elemente über viele ",{gap:0}," hinweg einheitlich darzustellen. ",
+      "Wasser besteht aus zwei Teilen ",{gap:1}," und einem Teil ",{gap:2},
+      ". Die Elementsymbole leiten sich meist aus dem ",{gap:3}," ab."],
+    gaps:[{pool:["Sprachen","Länder","Jahre"],answer:"Sprachen"},
+          {pool:["Wasserstoff","Sauerstoff","Stickstoff"],answer:"Wasserstoff"},
+          {pool:["Sauerstoff","Wasserstoff","Kohlenstoff"],answer:"Sauerstoff"},
+          {pool:["Latein","Englisch","Griechisch"],answer:"Latein"}]},
+
+  /* ---------------- FRAKTIONIERTE DESTILLATION ---------------- */
+  {topic:"dist", type:"single", q:"Aufgrund welcher Eigenschaft trennt die fraktionierte Destillation die Stoffe?",
+    options:["wegen ihrer unterschiedlichen Siedepunkte","wegen ihrer Farbe","wegen ihrer Löslichkeit in Wasser","wegen ihres Geruchs"], answer:[0]},
+  {topic:"dist", type:"single", q:"Welche Fraktion wird in der Kolonne ganz oben (niedrigste Temperatur) abgenommen?",
+    options:["Flüssiggas","Bitumen","Schweröl","Diesel"], answer:[0]},
+  {topic:"dist", type:"dragdrop", q:"Ordne jedem Bestandteil seine Verwendung zu.",
+    pairs:[{target:"Benzin",correct:"Vergaserkraftstoff"},{target:"Kerosin",correct:"Treibstoff für Flugzeuge"},
+           {target:"Wachs",correct:"Herstellung von Kerzen"},{target:"Bitumen",correct:"Fertigen von Asphalt"}]},
+  {topic:"dist", type:"cloze", q:"Prozess der fraktionierten Destillation – ergänze:",
+    segments:["Die fraktionierte Destillation ist ein Vorgang zur ",{gap:0},". Sie erfolgt in der ",
+      {gap:1},". An den Glocken finden die ",{gap:2}," und die Destillation statt. So erhält man einzelne ",{gap:3}," mit ähnlichen Siedepunkten."],
+    gaps:[{pool:["Stofftrennung","Extraktion","Lösung"],answer:"Stofftrennung"},
+          {pool:["Destillationskolonne","Filtration","Atmosphäre"],answer:"Destillationskolonne"},
+          {pool:["Verdampfung","Erstarrung","Gärung"],answer:"Verdampfung"},
+          {pool:["Fraktionen","Temperaturen","Sedimente"],answer:"Fraktionen"}]},
+  {topic:"dist", type:"multi", q:"Ein Gemisch enthält Pentan (Sdp. 36 °C), Hexan (Sdp. 68 °C) und Heptan (Sdp. 98 °C). Welche Aussagen sind richtig?",
+    options:["Bei 50 °C wird Pentan von Hexan und Heptan getrennt.",
+             "Bei 90 °C werden Pentan und Hexan von Heptan getrennt.",
+             "Bei 20 °C bleiben alle Alkane unverändert im Gemisch.",
+             "Bei 35 °C können bereits alle Komponenten getrennt werden."], answer:[0,1,2]},
+  {topic:"dist", type:"single", q:"Welches Trennverfahren eignet sich für ein Gemisch aus Mehl und Wasser?",
+    options:["Filtration","Destillation","Extraktion","Eindampfen allein"], answer:[0]},
+
+  /* ---------------- ERDÖL & ERDGAS ---------------- */
+  {topic:"oil", type:"single", q:"Was ist Plankton?",
+    options:["Kleinstlebewesen aus dem Wasser","Jungtiere der Dinosaurier","ein anderer Begriff für Kohlenstoffdioxid","ein Produkt aus Plastik"], answer:[0]},
+  {topic:"oil", type:"multi", q:"Welche Produkte bestehen zum Teil aus Erdöl?",
+    options:["Kunststoffe / Plastik","Lacke und Farben","Textilien und synthetische Kleidung","frisches Obst"], answer:[0,1,2]},
+  {topic:"oil", type:"cloze", q:"Verbrennung von Erdöl und Erdgas – ergänze:",
+    segments:["Ein Vorteil ist die sehr hohe ",{gap:0},". Ein großer Nachteil ist die Entstehung von ",
+      {gap:1},", das in der Atmosphäre als ",{gap:2}," wirkt und die ",{gap:3}," beschleunigt."],
+    gaps:[{pool:["Energiedichte","Löslichkeit","Dichte"],answer:"Energiedichte"},
+          {pool:["Kohlenstoffdioxid","Sauerstoff","Methan"],answer:"Kohlenstoffdioxid"},
+          {pool:["Treibhausgas","Edelgas","Kühlmittel"],answer:"Treibhausgas"},
+          {pool:["Erderwärmung","Abkühlung","Verdunstung"],answer:"Erderwärmung"}]},
+  {topic:"oil", type:"multi", q:"Warum sollte auf Plastik möglichst verzichtet werden?",
+    options:["Kunststoffe werden hauptsächlich aus Erdöl und Erdgas hergestellt.",
+             "Viele Meerestiere sterben durch die Aufnahme von Mikroplastik.",
+             "Kunststoffe sind sehr langlebig und bleiben hunderte Jahre in der Umwelt.",
+             "Die Herstellung von Plastikflaschen ist teurer als die von Glasflaschen."], answer:[0,1,2]},
+
+  /* ---------------- ERDGAS ---------------- */
+  {topic:"gas", type:"multi", q:"Welche Stoffe sind wichtige Bestandteile von Erdgas?",
+    options:["Methan","Kohlenwasserstoffe","Schwefelwasserstoff","Steinkohle"], answer:[0,1,2]},
+  {topic:"gas", type:"multi", q:"Welche Eigenschaften treffen auf Methan zu?",
+    options:["Methan ist bei Raumbedingungen ein Gas.","Methan ist farblos.","Methan ist brennbar.","Methan hat eine höhere Dichte als Luft."], answer:[0,1,2]},
+  {topic:"gas", type:"single", q:"Wie groß ist die Dichte von Methan im Vergleich zur Luft?",
+    options:["etwa halb so groß wie die der Luft","etwa doppelt so groß","genau so groß","etwa viermal so groß"], answer:[0]},
+  {topic:"gas", type:"dragdrop", q:"Sind diese Alkane im Erdgas enthalten? Ordne zu.",
+    pairs:[{target:"Methan",correct:"im Erdgas enthalten"},{target:"Propan",correct:"im Erdgas enthalten"},
+           {target:"Heptan",correct:"nicht im Erdgas enthalten"},{target:"Decan",correct:"nicht im Erdgas enthalten"}]},
+
+  /* ---------------- EXPERTENRUNDE ---------------- */
+  {topic:"exp", type:"single", q:"Was besagt das Gesetz von der Erhaltung der Masse?",
+    options:["Die Masse der Edukte ist gleich der Masse der Produkte.",
+             "Die Masse nimmt bei jeder Reaktion ab.",
+             "Die Masse nimmt bei jeder Reaktion zu.",
+             "Atome verschwinden bei der Reaktion."], answer:[0]},
+  {topic:"exp", type:"single", q:"Wer bewies das Gesetz von der Erhaltung der Masse (1789)?",
+    options:["Antoine de Lavoisier","Joseph Louis Proust","John Dalton","Jöns Jakob Berzelius"], answer:[0]},
+  {topic:"exp", type:"single", q:"12 g Magnesium verbrennen zu 20 g Magnesiumoxid. Wie viel Sauerstoff war beteiligt?",
+    options:["8 g","12 g","20 g","32 g"], answer:[0]},
+  {topic:"exp", type:"single", q:"Was besagt das Gesetz der konstanten Proportionen (Proust, 1797)?",
+    options:["In einer Verbindung stehen die Elemente immer im gleichen, festen Massenverhältnis.",
+             "Verbindungen können beliebige Massenverhältnisse haben.",
+             "Die Masse bleibt bei Reaktionen erhalten.",
+             "Energie wird bei Reaktionen immer frei."], answer:[0]},
+  {topic:"exp", type:"single", q:"Welche Zahl darf man beim Ausgleichen einer Reaktionsgleichung verändern?",
+    options:["nur den Koeffizienten (die große Zahl vor der Formel)",
+             "nur den Index (die kleine Zahl unten)",
+             "beide Zahlen","keine der beiden Zahlen"], answer:[0]},
+  {topic:"exp", type:"single", q:"Warum darf man den Index (die kleine Zahl unten) nicht verändern?",
+    options:["weil sonst aus dem Stoff ein anderer Stoff wird",
+             "weil sich sonst die Masse nicht ändert",
+             "weil der Index immer 1 sein muss",
+             "weil der Index die Reaktionswärme angibt"], answer:[0]},
+  {topic:"exp", type:"dragdrop", q:"Ordne jeden Energie-Begriff seiner Bedeutung zu.",
+    pairs:[{target:"exotherm",correct:"Energie wird frei"},
+           {target:"endotherm",correct:"Energie wird gebraucht"},
+           {target:"Aktivierungsenergie",correct:"Start-Energie der Reaktion"}]},
+  {topic:"exp", type:"single", q:"Ist ein Lagerfeuer eine exotherme oder eine endotherme Reaktion?",
+    options:["exotherm – Wärme wird frei","endotherm – Energie wird gebraucht","weder noch","beides gleichzeitig"], answer:[0]},
+  {topic:"exp", type:"cloze", q:"Energie bei Reaktionen (Expertenrunde) – ergänze:",
+    segments:["Bei einer ",{gap:0}," Reaktion wird Energie frei, zum Beispiel als Wärme oder Licht. ",
+      "Bei einer ",{gap:1}," Reaktion muss ständig Energie zugeführt werden. ",
+      "Die kleine Start-Energie einer Reaktion heißt ",{gap:2},"."],
+    gaps:[{pool:["exothermen","endothermen","neutralen"],answer:"exothermen"},
+          {pool:["endothermen","exothermen","kalten"],answer:"endothermen"},
+          {pool:["Aktivierungsenergie","Reaktionswärme","Bewegungsenergie"],answer:"Aktivierungsenergie"}]}
+];
+
+/* ===================== RENDERING ===================== */
+const quizEl=document.getElementById('quiz');
+let state={};
+
+function buildQuiz(){
+  quizEl.innerHTML=''; state={};
+  QUESTIONS.forEach((q,i)=>{
+    state[i]=(q.type==='multi')?[]:(q.type==='single')?null:
+             (q.type==='cloze')?q.gaps.map(()=>null):q.pairs.map(()=>null);
+    quizEl.appendChild(renderCard(q,i));
+  });
+  updateProgress();
+}
+function typeLabel(t){return {single:"Single Choice · genau eine Antwort",
+  multi:"Multiple Choice · mehrere Antworten möglich",
+  cloze:"Lückentext · Begriffe auswählen",
+  dragdrop:"Drag & Drop · Begriffe zuordnen"}[t];}
+
+function renderCard(q,i){
+  const card=document.createElement('section');
+  card.className='card'; card.id='card-'+i;
+  const tp=TOPICS[q.topic];
+  card.innerHTML=`<div class="qhead"><span class="tag ${tp.cls}">${tp.name}</span>
+    <span class="qnum">Aufgabe ${i+1} / ${QUESTIONS.length}</span></div>
+    <div class="qtype">${typeLabel(q.type)}</div>
+    <p class="qtext">${q.q}</p>`;
+  if(q.type==='single'||q.type==='multi')card.appendChild(renderChoice(q,i));
+  if(q.type==='cloze')card.appendChild(renderCloze(q,i));
+  if(q.type==='dragdrop')card.appendChild(renderDragDrop(q,i));
+  const fb=document.createElement('div'); fb.className='feedback'; fb.id='fb-'+i;
+  card.appendChild(fb); return card;
+}
+
+function renderChoice(q,i){
+  const wrap=document.createElement('div'); wrap.className='options';
+  q.options.forEach((opt,oi)=>{
+    const el=document.createElement('div');
+    el.className='opt '+(q.type==='single'?'radio':'');
+    el.innerHTML=`<span class="box"></span><span>${opt}</span>`;
+    el.onclick=()=>{
+      if(el.classList.contains('locked'))return;
+      if(q.type==='single'){
+        state[i]=oi;
+        wrap.querySelectorAll('.opt').forEach(o=>{o.classList.remove('selected');o.querySelector('.box').textContent='';});
+        el.classList.add('selected'); el.querySelector('.box').textContent='✓';
+      }else{
+        const idx=state[i].indexOf(oi);
+        if(idx>-1){state[i].splice(idx,1);el.classList.remove('selected');el.querySelector('.box').textContent='';}
+        else{state[i].push(oi);el.classList.add('selected');el.querySelector('.box').textContent='✓';}
+      }
+      updateProgress();
+    };
+    wrap.appendChild(el);
+  });
+  return wrap;
+}
+
+function renderCloze(q,i){
+  const wrap=document.createElement('div'); wrap.className='cloze';
+  q.segments.forEach(seg=>{
+    if(typeof seg==='string'){wrap.appendChild(document.createTextNode(seg));}
+    else{
+      const g=q.gaps[seg.gap]; const sel=document.createElement('select');
+      sel.dataset.gap=seg.gap;
+      sel.innerHTML='<option value="">— wählen —</option>'+
+        shuffle([...g.pool]).map(o=>`<option value="${o}">${o}</option>`).join('');
+      sel.onchange=()=>{state[i][seg.gap]=sel.value||null;updateProgress();};
+      wrap.appendChild(sel);
+    }
+  });
+  return wrap;
+}
+
+function renderDragDrop(q,i){
+  const wrap=document.createElement('div');
+  const pool=document.createElement('div'); pool.className='dd-pool'; pool.id='pool-'+i;
+  pool.innerHTML='<div class="pool-label">Ziehe die Begriffe in die passenden Felder:</div>';
+  const targets=document.createElement('div'); targets.className='dd-targets';
+  shuffle(q.pairs.map(p=>p.correct)).forEach((txt,ci)=>pool.appendChild(makeChip(txt,`chip-${i}-${ci}`,i)));
+  q.pairs.forEach((p,pi)=>{
+    const t=document.createElement('div'); t.className='target';
+    t.innerHTML=`<span class="label">${p.target}</span>`;
+    const drop=document.createElement('div'); drop.className='drop';
+    drop.dataset.qi=i; drop.dataset.pi=pi; registerDrop(drop,i,pi);
+    t.appendChild(drop); targets.appendChild(t);
+  });
+  wrap.appendChild(pool); wrap.appendChild(targets); return wrap;
+}
+
+function makeChip(text,id,qi){
+  const c=document.createElement('div'); c.className='chip'; c.textContent=text; c.id=id;
+  c.draggable=true; c.dataset.text=text; c.dataset.qi=qi;
+  c.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',id);c.classList.add('dragging');});
+  c.addEventListener('dragend',()=>c.classList.remove('dragging'));
+  enableTouchDrag(c);
+  return c;
+}
+function registerDrop(drop,qi,pi){
+  drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over');});
+  drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
+  drop.addEventListener('drop',e=>{
+    e.preventDefault();drop.classList.remove('over');
+    const chip=document.getElementById(e.dataTransfer.getData('text/plain'));
+    if(chip)placeChip(chip,drop,qi,pi);
+  });
+}
+function placeChip(chip,drop,qi,pi){
+  const prev=chip.parentElement;
+  if(prev&&prev.classList.contains('drop'))state[qi][prev.dataset.pi]=null;
+  const existing=drop.querySelector('.chip');
+  if(existing){document.getElementById('pool-'+qi).appendChild(existing);existing.classList.remove('placed');}
+  drop.appendChild(chip); chip.classList.add('placed'); state[qi][pi]=chip.dataset.text;
+  updateProgress();
+}
+
+/* Touch-Drag für iPad: stabiler Ghost, Drop per elementsFromPoint (Ghost ignoriert) */
+function enableTouchDrag(chip){
+  let ghost=null;
+  chip.addEventListener('touchstart',e=>{
+    if(chip.dataset.locked)return;
+    const t=e.touches[0];
+    chip.classList.add('dragging');
+    ghost=chip.cloneNode(true);
+    ghost.classList.add('drag-ghost');
+    ghost.id='';
+    Object.assign(ghost.style,{position:'fixed',left:(t.clientX-30)+'px',top:(t.clientY-20)+'px',
+      pointerEvents:'none',zIndex:'9999',opacity:'.92',margin:'0'});
+    document.body.appendChild(ghost);
+  },{passive:true});
+
+  chip.addEventListener('touchmove',e=>{
+    if(!ghost)return; e.preventDefault();
+    const t=e.touches[0];
+    ghost.style.left=(t.clientX-30)+'px'; ghost.style.top=(t.clientY-20)+'px';
+    const drop=dropAtPoint(t.clientX,t.clientY,chip.dataset.qi);
+    document.querySelectorAll('.drop').forEach(d=>d.classList.remove('over'));
+    if(drop)drop.classList.add('over');
+  },{passive:false});
+
+  chip.addEventListener('touchend',e=>{
+    chip.classList.remove('dragging');
+    if(ghost){ghost.remove();ghost=null;}
+    document.querySelectorAll('.drop').forEach(d=>d.classList.remove('over'));
+    const t=e.changedTouches[0];
+    const qi=chip.dataset.qi;
+    const drop=dropAtPoint(t.clientX,t.clientY,qi);
+    if(drop){placeChip(chip,drop,parseInt(qi,10),parseInt(drop.dataset.pi,10));return;}
+    // im Pool abgelegt?
+    const stack=document.elementsFromPoint(t.clientX,t.clientY);
+    if(stack.some(el=>el.id==='pool-'+qi||(el.classList&&el.classList.contains('dd-pool')))){
+      const prev=chip.parentElement;
+      if(prev&&prev.classList.contains('drop'))state[qi][prev.dataset.pi]=null;
+      document.getElementById('pool-'+qi).appendChild(chip);
+      chip.classList.remove('placed'); updateProgress();
+    }
+  });
+}
+/* findet das Drop-Ziel unter dem Punkt, ignoriert den schwebenden Ghost,
+   nur Drops der gleichen Aufgabe zählen */
+function dropAtPoint(x,y,qi){
+  const stack=document.elementsFromPoint(x,y);
+  for(const el of stack){
+    if(el.classList&&el.classList.contains('drag-ghost'))continue;
+    const drop=el.closest?el.closest('.drop'):null;
+    if(drop&&drop.dataset.qi===String(qi))return drop;
+  }
+  return null;
+}
+
+/* ===================== FORTSCHRITT ===================== */
+function isAnswered(q,i){
+  if(q.type==='single')return state[i]!==null;
+  if(q.type==='multi')return state[i].length>0;
+  if(q.type==='cloze')return state[i].every(v=>v!==null);
+  if(q.type==='dragdrop')return state[i].every(v=>v!==null);
+}
+function updateProgress(){
+  let done=0; QUESTIONS.forEach((q,i)=>{if(isAnswered(q,i))done++;});
+  const pct=Math.round(done/QUESTIONS.length*100);
+  document.getElementById('progFill').style.width=pct+'%';
+  document.getElementById('progLabel').textContent=`${done} von ${QUESTIONS.length} bearbeitet`;
+  document.getElementById('progPct').textContent=pct+' %';
+}
+
+/* ===================== AUSWERTUNG ===================== */
+function arrEq(a,b){const x=[...a].sort(),y=[...b].sort();return x.length===y.length&&x.every((v,k)=>v===y[k]);}
+
+function evaluateQuiz(){
+  let correct=0; const perTopic={};
+  Object.keys(TOPICS).forEach(k=>perTopic[k]={c:0,t:0});
+
+  QUESTIONS.forEach((q,i)=>{
+    const card=document.getElementById('card-'+i);
+    const fb=document.getElementById('fb-'+i);
+    let ok=false, sol='';
+    perTopic[q.topic].t++;
+
+    if(q.type==='single'||q.type==='multi'){
+      const opts=card.querySelectorAll('.opt');
+      const chosen=q.type==='single'?(state[i]===null?[]:[state[i]]):state[i];
+      opts.forEach(o=>o.classList.add('locked'));
+      opts.forEach((o,oi)=>{
+        const corr=q.answer.includes(oi), chos=chosen.includes(oi);
+        if(corr&&chos)o.classList.add('correct');
+        else if(!corr&&chos)o.classList.add('wrong');
+        else if(corr&&!chos)o.classList.add('missed');
+      });
+      ok=arrEq(chosen,q.answer);
+      sol='Richtig: '+q.answer.map(a=>q.options[a]).join(' · ');
+    }
+    if(q.type==='cloze'){
+      const sels=card.querySelectorAll('select'); ok=true;
+      sels.forEach(s=>{const gi=+s.dataset.gap;s.disabled=true;
+        if(s.value===q.gaps[gi].answer)s.classList.add('correct');
+        else{s.classList.add('wrong');ok=false;}});
+      sol='Lösung: '+q.gaps.map(g=>g.answer).join(' · ');
+    }
+    if(q.type==='dragdrop'){
+      const drops=card.querySelectorAll('.drop'); ok=true;
+      drops.forEach(d=>{const pi=+d.dataset.pi;const chip=d.querySelector('.chip');
+        if(chip){chip.draggable=false;chip.dataset.locked='1';}
+        if(state[i][pi]===q.pairs[pi].correct)d.classList.add('correct');
+        else{d.classList.add('wrong');ok=false;}});
+      card.querySelectorAll('.dd-pool .chip').forEach(c=>{c.draggable=false;c.dataset.locked='1';});
+      sol='Lösung: '+q.pairs.map(p=>`${p.target} → ${p.correct}`).join('  ·  ');
+    }
+
+    if(ok){correct++;perTopic[q.topic].c++;fb.className='feedback show ok';fb.innerHTML='<strong>Richtig! ✅</strong>'+sol;}
+    else{fb.className='feedback show no';fb.innerHTML='<strong>Noch nicht ganz. ❌</strong>'+sol;}
+  });
+
+  showResult(correct,perTopic);
+}
+
+function showResult(correct,perTopic){
+  const total=QUESTIONS.length, pct=Math.round(correct/total*100);
+  document.getElementById('resScore').textContent=correct+'/'+total;
+  document.getElementById('ring').style.setProperty('--pct',pct+'%');
+  let emoji,title,msg;
+  if(pct===100){emoji='🏆';title='Perfekt!';msg='Alles richtig – du beherrschst den gesamten Stoff. Klasse Leistung!';}
+  else if(pct>=75){emoji='🎉';title='Sehr gut!';msg='Stark! Du kennst den Stoff fast vollständig. Schau dir die markierten Aufgaben noch einmal an.';}
+  else if(pct>=50){emoji='💪';title='Gut gemacht!';msg='Solide Grundlage. Wiederhole die rot markierten Aufgaben, dann sitzt es.';}
+  else{emoji='📚';title='Dranbleiben!';msg='Schau dir die Lösungen in Ruhe an und versuche es noch einmal – Schritt für Schritt klappt das.';}
+  document.getElementById('resEmoji').textContent=emoji;
+  document.getElementById('resTitle').textContent=title;
+  document.getElementById('resMsg').textContent=msg;
+
+  const bt=document.getElementById('byTopic'); bt.innerHTML='<div class="row"><span>Thema</span><span>Ergebnis</span></div>';
+  Object.keys(TOPICS).forEach(k=>{if(perTopic[k].t>0){
+    bt.innerHTML+=`<div class="row"><span>${TOPICS[k].name}</span><span>${perTopic[k].c}/${perTopic[k].t}</span></div>`;}});
+
+  document.getElementById('submitBtn').style.display='none';
+  const res=document.getElementById('result'); res.classList.add('show');
+  res.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function restart(){
+  document.getElementById('result').classList.remove('show');
+  document.getElementById('submitBtn').style.display='block';
+  buildQuiz(); window.scrollTo({top:0,behavior:'smooth'});
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+buildQuiz();
+</script>
+</body>
+</html>
